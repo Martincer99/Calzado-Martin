@@ -87,6 +87,7 @@ button:hover{
     <input type="date" id="fecha_nacimiento" required>
 
     <button type="button" onclick="validarYGuardar()">Guardar</button>
+
     <p class="copyright">
 © 2026 Calzado Martin <br>
 Desarrollado por Martin Cervantes<br>
@@ -96,7 +97,7 @@ Ficha: 3336167
 
 </div>
 <script>
-  function validarYGuardar() {
+ async function validarYGuardar() {
     const nombre = document.getElementById('nombre').value.trim();
     const apellido = document.getElementById('apellido').value.trim();
     const cedula = document.getElementById('cedula').value.trim();
@@ -129,7 +130,7 @@ Ficha: 3336167
       return;
     }
 
-//validar correo electrónico77
+//validar correo electrónico
     const regexCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!regexCorreo.test(usuario)) {
       alert("Ingresa un correo electrónico válido.");
@@ -142,12 +143,36 @@ Ficha: 3336167
       return;
     }
 
-    localStorage.setItem("usuarioRegistrado", usuario);
-    localStorage.setItem("passwordRegistrada", password);
-    localStorage.setItem("nombreRegistrado", nombre);
+    //Petición al Backend para guardar los datos del usuario en MongoDB
+    try {
+      console.log('Enviando datos de registro al servidor...');
+        const response = await fetch('/api/registro', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ nombre, apellido, cedula, usuario, password, fecha })
+        });
+        const resultado = await response.json();
+        console.log('Respuestas recibidas', resultado);
 
-    alert(`¡Registro Exitoso!\nBienvenido(a): ${nombre}. Ya puedes iniciar sesión.`);
+        if (!response.ok) {
+    if (resultado.tipoError === 'USUARIO_REGISTRADO') {
+        alert(resultado.error ||"Usuario ya se encuentra registrado. Inicia sesion");
+        window.location.href = 'Login.html';
+        return;
+      } else {
+            alert(resultado.error ||"Hubo un error al guardar tus datos. Por favor intenta nuevamente.");
+            return;
+        }
+    }
+
+    alert(`¡Registro Exitoso!\nBienvenido(a): ${nombre} ${apellido}. Ya puedes iniciar sesión.`);
     window.location.href = 'Login.html';
+        
+
+    } catch (error) {
+        console.error('Error enviando datos:', error);
+        alert("Hubo un error al guardar tus datos. Por favor intenta nuevamente.");
+    }
   }
 </script>
 </body>

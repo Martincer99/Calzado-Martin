@@ -90,31 +90,65 @@ Ficha: 3336167
 </div>
 
 <script>
-function validarInicioSesion() {
-    const usuarioIngresado = document.getElementById("usuario-login").value.trim();
-    const passwordIngresada = document.getElementById("password-login").value;
+  async function validarInicioSesion(event) {
+    // Detiene la recarga automática de la página
+    if (event) event.preventDefault();
 
-//Recupera los datos que se guaradron en el Registro
-    const usuarioGuardado = localStorage.getItem("usuarioRegistrado");
-    const passwordGuardada = localStorage.getItem("passwordRegistrada");
+    const usuarioIngresado = document.getElementById('usuario-login').value.trim();
+    const passwordIngresada = document.getElementById('password-login').value;
 
-    //Verificar si no hay ningun usuario registrado
-    if ( !usuarioGuardado || !passwordGuardada) {
-        alert(`No hay ningun usuario registardo. Por favor registrese primero.`);
-        window.location.href = 'Registro.html'; // Redirige a la página de registro
-        return;
+    //Validar campos vacíos
+    if (!usuarioIngresado || !passwordIngresada) {
+      alert("Por favor ingresa tu correo y contraseña.");
+      return;
     }
-        //validar si el usuario y la contraseña coinciden con los datos guardados
-        if (usuarioIngresado === usuarioGuardado && passwordIngresada === passwordGuardada) {
-            const nombreGuardado = localStorage.getItem("nombreRegistrado");
-            alert(`¡Inicio de sesión exitoso!\nBienvenido(a): ${nombreGuardado}.`);
-            window.location.href = 'Catalogo.html'; // Redirige a la página de catálogo
-        } else {
-            //Si los datos no coinciden, muestra un mensaje de error y redirige a la página de error
-            window.location.href = 'Error.html';
-        }
-    
-}
+
+    //Validar estructura de correo válido
+    const regexCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!regexCorreo.test(usuarioIngresado)) {
+      alert("Por favor ingresa un correo electrónico válido.");
+      return;
+    }
+
+    //Consultar al servidor y MongoDB
+    try {
+      const respuesta = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          usuario: usuarioIngresado,
+          password: passwordIngresada
+        })
+      });
+
+      const resultado = await respuesta.json();
+
+      //Si Todo coincide Entra al Catálogo
+      if (respuesta.ok) {
+        localStorage.setItem("usuarioIdLogueado", resultado.id);
+        alert(`¡Inicio de sesión exitoso!\nBienvenido(a): ${resultado.nombre} ${resultado.apellido}.`);
+        window.location.href = 'Catalogo.html';
+        return;
+      }
+
+      //Si el correo no existe en MongoDB Ve a Registro
+      if (resultado.tipoError === 'NO_REGISTRADO') {
+        alert("Usuario no registrado. Registrate");
+        window.location.href = 'Registro.html';
+        return;
+      }
+
+      //Si el correo sí existe, pero la clave está mal Ve a Error
+      if (resultado.tipoError === 'CLAVE_INCORRECTA') {
+        window.location.href = 'Error.html';
+        return;
+      }
+
+    } catch (error) {
+      console.error('Error al conectar:', error);
+      alert('Ocurrió un error al conectar con el servidor.');
+    }
+  }
 </script>
 </body>
 </html>

@@ -145,7 +145,7 @@
       justify-content: space-between;
       align-items: center;
     }
-//REGISTRO RESPONSIVO PARA CELULARES
+/* REGISTRO RESPONSIVO PARA CELULARES */
     @media (max-width: 600px) {
       header {
         padding: 8px 10px !important;
@@ -322,6 +322,28 @@
       background-color: #490404;
       color: white !important;
     }
+
+    /* Estilos para el selector de tallas */
+label {
+  font-weight: bold;
+  color: #001f33;
+}
+
+select {
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid #39A900;
+  color: #333;
+  font-weight: bold;
+  background-color: #f9f9f9;
+  cursor: pointer;
+}
+
+select:focus {
+  outline: none;
+  border-color: #2e8600;
+  box-shadow: 0 0 5px rgba(57, 169, 0, 0.3);
+}
 </style>
 </head>
 <body>
@@ -369,7 +391,16 @@
                 <h3>Zapato Deportivo 1</h3>
                 <p>Estilo cómodo y resistente para tu día a día.</p>
                 <p class="precio">$49.900 COP</p>
-                <button class="btn-comprar" onclick="agregarAlCarrito('Zapato Deportivo 1',49900)">Agregar al Carrito</button>
+                <!-- Selector de Talla -->
+                <label for="talla-1">Talla:</label>
+                <select id="talla-1">
+                  <option value="38">38</option>
+                  <option value="39">39</option>
+                  <option value="40" selected>40</option>
+                  <option value="41">41</option>
+                  <option value="42">42</option>
+                  </select>
+                <button class="btn-comprar" onclick="agregarAlCarrito('Zapato Deportivo 1',49900, 'talla-1')">Agregar al Carrito</button>
             </div>
 
             <div class="tarjeta-zapato">
@@ -377,7 +408,16 @@
                 <h3>Zapato Deportivo 2</h3>
                 <p>Diseño moderno y ligero para tus actividades deportivas.</p>
                 <p class="precio">$120.000 COP</p>
-                <button class="btn-comprar" onclick="agregarAlCarrito('Zapato Deportivo 2',120000)">Agregar al Carrito</button>
+                <!-- Selector de Talla -->
+                <label for="talla-2">Talla:</label>
+                <select id="talla-2">
+                  <option value="38" selected>38</option>
+                  <option value="39">39</option>
+                  <option value="40">40</option>
+                  <option value="41">41</option>
+                  <option value="42">42</option>
+                </select>
+                <button class="btn-comprar" onclick="agregarAlCarrito('Zapato Deportivo 2',120000, 'talla-2')">Agregar al Carrito</button>
             </div>
 
             <div class="tarjeta-zapato">
@@ -385,7 +425,16 @@
                 <h3>Zapato Casual Hombre</h3>
                 <p>Estilo y comodidad en cada paso que das.</p>
                 <p class="precio">$89.900 COP</p>
-                <button class="btn-comprar" onclick="agregarAlCarrito('Zapato Casual Hombre',89900)">Agregar al Carrito</button>
+                <!-- Selector de Talla -->
+                <label for="talla-3">Talla:</label>
+                <select id="talla-3">
+                  <option value="38">38</option>
+                  <option value="39" selected>39</option>
+                  <option value="40">40</option>
+                  <option value="41">41</option>
+                  <option value="42">42</option>
+                </select>
+                <button class="btn-comprar" onclick="agregarAlCarrito('Zapato Casual Hombre',89900, 'talla-3')">Agregar al Carrito</button>
             </div>
 
             <div class="tarjeta-zapato">
@@ -393,7 +442,16 @@
                 <h3>Zapato Casual Dama</h3>
                 <p>Elegancia y confort para cualquier ocasión.</p>
                 <p class="precio">$95.000 COP</p>
-                <button class="btn-comprar" onclick="agregarAlCarrito('Zapato Casual Dama',95000)">Agregar al Carrito</button>
+                <!-- Selector de Talla -->
+                <label for="talla-4">Talla:</label>
+                <select id="talla-4">
+                  <option value="38">38</option>
+                  <option value="39">39</option>
+                  <option value="40">40</option>
+                  <option value="41" selected>41</option>
+                  <option value="42">42</option>
+                </select>
+                <button class="btn-comprar" onclick="agregarAlCarrito('Zapato Casual Dama',95000, 'talla-4')">Agregar al Carrito</button>
             </div>
 
         </div>
@@ -412,25 +470,57 @@
       }
     }
 
-    // 3. Función para agregar productos (Maneja Cantidades)
-    function agregarAlCarrito(nombre, precio) {
-      // Buscamos si el zapato ya está en el carrito
-      const productoExistente = carrito.find(prod => prod.nombre === nombre);
+    // 3. Función para agregar productos (Maneja Cantidades, Tallas y la Base de Datos)
+function agregarAlCarrito(nombre, precio, idSelectTalla) {
+  // 1. Obtener el ID del usuario logueado desde el navegador
+  const usuarioId = localStorage.getItem("usuarioIdLogueado");
 
-      if (productoExistente) {
-        // Si ya existe, le aumentamos la cantidad
-        productoExistente.cantidad += 1;
-        alert(`¡Agregaste otro par de "${nombre}"! Tienes ${productoExistente.cantidad} unidades en total.`);
-      } else {
-        // Si es nuevo, lo agregamos con cantidad = 1
-        carrito.push({ nombre: nombre, precio: precio, cantidad: 1 });
-        alert(`¡Listo! Se agregó "${nombre}" al carrito.`);
-      }
+  if (!usuarioId) {
+    alert("Por favor inicia sesión primero para comprar.");
+    window.location.href = 'Login.html';
+    return;
+  }
 
-      // Guardamos en el navegador y actualizamos el botón
-      localStorage.setItem('carrito', JSON.stringify(carrito));
-      actualizarContador();
-    }
+  // 2. Capturar la talla seleccionada del menú desplegable de ese zapato
+  const selectTalla = document.getElementById(idSelectTalla);
+  const tallaSeleccionada = selectTalla ? selectTalla.value : "40";
+
+  // 3. Tu lógica original de cantidades en el carrito local
+  const productoExistente = carrito.find(prod => prod.nombre === nombre && prod.talla === tallaSeleccionada);
+
+  if (productoExistente) {
+    productoExistente.cantidad += 1;
+    alert(`¡Agregaste otro par de "${nombre}" (Talla: ${tallaSeleccionada})!\nTienes ${productoExistente.cantidad} unidades en total.`);
+  } else {
+    carrito.push({ nombre: nombre, precio: precio, cantidad: 1, talla: tallaSeleccionada });
+    alert(`¡Listo! Se agregó "${nombre}" (Talla: ${tallaSeleccionada}) al carrito.`);
+  }
+
+  // Guardamos en el navegador y actualizamos el contador visual
+  localStorage.setItem('carrito', JSON.stringify(carrito));
+  actualizarContador();
+
+  // 4. Enviar el pedido al servidor para que se guarde en MongoDB con la llave foránea
+  const datosPedido = {
+    usuarioId: usuarioId,
+    zapato: nombre,
+    talla: tallaSeleccionada,
+    precio: precio
+  };
+
+  fetch('/api/pedidos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(datosPedido)
+  })
+  .then(response => response.json())
+  .then(data => {
+    console.log("Pedido guardado en MongoDB:", data.mensaje);
+  })
+  .catch(error => {
+    console.error("Error al guardar en base de datos:", error);
+  });
+}
 
     // 4. Ver los detalles acumulados del carrito
     function verCarrito() {
@@ -497,7 +587,8 @@
       alert("CALZADO MARTÍN S.A.S.\n\nEmpresa colombiana dedicada a la comercialización de calzado de alta resistencia.\nBogotá, Colombia.");
     }
     </script>
+
 </body>
 </html>
-            <!-- Puedes agregar más tarjetas de zapatos aquí -->
+
         
