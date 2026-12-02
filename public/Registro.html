@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="css/Registro.css">
+
+<title>Registro</title>
+
+</head>
+
+<body>
+
+<div class="telefono">
+
+<div style="display: flex;flex-direction: column;align-items: center;">
+    <img src="Imagenes/CALZADO MARTIN.png" width="100">
+    <h2>Registro para Calzado Martin</h2>
+</div>
+
+    <input type="text" id="nombre" placeholder="Nombres" required pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" title="Solo letras">
+
+    <input type="text" id="apellido" placeholder="Apellidos" required pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" title="Solo letras">
+
+    <input type="text" id="cedula" placeholder="Cédula" required inputmode="numeric" maxlength="10" minlength="7" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+
+    <input type="email" id="usuario" placeholder="Correo electrónico" required>
+
+    <input type="password" id="password" placeholder="Contraseña" maxlength="10" minlength="6" required>
+
+    <input type="password" id="confirm_password" placeholder="Confirmar Contraseña" maxlength="10" minlength="6" required>
+
+    <input type="date" id="fecha_nacimiento" required>
+
+    <button type="button" onclick="validarYGuardar()">Guardar</button>
+
+    <p class="copyright">
+© 2026 Calzado Martin <br>
+Desarrollado por Martin Cervantes<br>
+Aprendiz ADSO - SENA
+Ficha: 3336167
+</p>
+
+</div>
+<script src="js/Registro.js"></script>
+ 
+</body>
+</html>

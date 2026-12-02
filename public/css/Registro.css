@@ -1,0 +1,52 @@
+body{
+background:#39A900;
+font-family:Arial;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.telefono{
+width:350px;
+background:white;
+padding:30px;
+border-radius:25px;
+box-shadow:0 0 20px rgba(0,0,0,.3);
+}
+
+h2{
+text-align:center;
+color:#39A900;
+}
+
+input{
+width:100%;
+padding:12px;
+margin:8px 0;
+border-radius:10px;
+border:1px solid #ccc;
+}
+
+
+button{
+width:100%;
+padding:12px;
+background:#39A900;
+color:white;
+border:none;
+border-radius:10px;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+    background:#2e8500;
+}
+
+.copyright{
+    margin-top:20px;
+    text-align:center;
+    font-size:12px;
+    color:#777;
+}

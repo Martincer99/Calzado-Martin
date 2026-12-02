@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="css/Catalogo.css">
+<title>Catalogo - Calzado Martin</title>
+
+</head>
+<body>
+
+  <header>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <!-- Botón de tres líneas -->
+      <button class="btn-hamburguesa" onclick ="toggleMenu()">☰</button>
+      <h1 style="font-size: 15px; white-space: nowrap; margin: 0;"> Calzado Martin </h1>
+    </div>
+
+    <div class="contenedor-botones-header">
+      <button id="btn-carrito" class="btn-header" onclick="verCarrito()">
+        &#128722; Carrito (<span id="contador-carrito">0</span>)
+      </button>
+      <button class="btn-header btn-vaciar" onclick="vaciarCarrito()">
+        &#128465;&#65039; Vaciar
+      </button>
+      <div id="zona-usuario" class="zona-usuario">
+  <a href="Login.html" class="btn-auth btn-ingresar">Ingresar</a>
+  <a href="Registro.html" class="btn-auth btn-registro">Regístrate</a>
+</div>
+    </div>
+  </header>
+
+  <!-- Panel Lateral (Completamente oculto por defecto fuera de la pantalla) -->
+  <div id="menu-lateral" class="menu-lateral">
+    <button class="btn-cerrar-menu" onclick="toggleMenu()">✕</button>
+    <h3> Menú Principal</h3>
+    <a href="#" class="item-menu" onclick="verPerfil()">&#128100;  Mi Perfil</a>
+    <a href="#" class="item-menu" onclick="verSobreNosotros()">&#8505;&#65039; Sobre Nosotros</a>
+    <a href="tel:+573113454565" class="item-menu">&#128222; Contacto</a>
+    <a href="#" class="item-menu" onclick="verAcercadelaEmpresa()">&#127970; Acerca de la Empresa</a>
+
+    <hr class= "linea-divisoria">
+    <a href="Login.html" id="btn-cerrar-sesion" class="btn-cerrar-sesion">&#128682; Cerrar Sesión</a>
+  </div>
+
+  <!-- Capa transparente para cerrar el menú -->
+  <div id="overlay" class="overlay" onclick="toggleMenu()"></div>
+
+    <main>
+        <h2 class="subtitulo">Bienvenido A Nuestro Catálogo De Productos</h2>
+
+        <div class="contenedor-catalogo">
+
+            <div class="tarjeta-zapato">
+                <img src="Imagenes/calzado 1.jfif" alt="Zapato Deportivo 1">
+                <h3>Zapato Deportivo 1</h3>
+                <p>Estilo cómodo y resistente para tu día a día.</p>
+                <p class="precio">$49.900 COP</p>
+                <!-- Selector de Talla -->
+                <label for="talla-1">Talla:</label>
+                <select id="talla-1">
+                  <option value="38">38</option>
+                  <option value="39">39</option>
+                  <option value="40" selected>40</option>
+                  <option value="41">41</option>
+                  <option value="42">42</option>
+                  </select>
+                <button class="btn-comprar" onclick="agregarAlCarrito('Zapato Deportivo 1', 49900)">Agregar al Carrito</button>
+            </div>
+
+            <div class="tarjeta-zapato">
+                <img src="Imagenes/calzado 2.jfif" alt="Zapato Deportivo 2">
+                <h3>Zapato Deportivo 2</h3>
+                <p>Diseño moderno y ligero para tus actividades deportivas.</p>
+                <p class="precio">$120.000 COP</p>
+                <!-- Selector de Talla -->
+                <label for="talla-2">Talla:</label>
+                <select id="talla-2">
+                  <option value="38" selected>38</option>
+                  <option value="39">39</option>
+                  <option value="40">40</option>
+                  <option value="41">41</option>
+                  <option value="42">42</option>
+                </select>
+                <button class="btn-comprar" onclick="agregarAlCarrito('Zapato Deportivo 2', 120000, 'talla-2')">Agregar al Carrito</button>
+            </div>
+
+            <div class="tarjeta-zapato">
+                <img src="Imagenes/ZAPATO CASUAL HOMBRE.jfif" alt="Zapato Casual Hombre">
+                <h3>Zapato Casual Hombre</h3>
+                <p>Estilo y comodidad en cada paso que das.</p>
+                <p class="precio">$89.900 COP</p>
+                <!-- Selector de Talla -->
+                <label for="talla-3">Talla:</label>
+                <select id="talla-3">
+                  <option value="38">38</option>
+                  <option value="39" selected>39</option>
+                  <option value="40">40</option>
+                  <option value="41">41</option>
+                  <option value="42">42</option>
+                </select>
+                <button class="btn-comprar" onclick="agregarAlCarrito('Zapato Casual Hombre',89900, 'talla-3')">Agregar al Carrito</button>
+            </div>
+
+            <div class="tarjeta-zapato">
+                <img src="Imagenes/ZAPATOS CASUAL DAMA.jfif" alt="Zapato Casual Dama">
+                <h3>Zapato Casual Dama</h3>
+                <p>Elegancia y confort para cualquier ocasión.</p>
+                <p class="precio">$95.000 COP</p>
+                <!-- Selector de Talla -->
+                <label for="talla-4">Talla:</label>
+                <select id="talla-4">
+                  <option value="38">38</option>
+                  <option value="39">39</option>
+                  <option value="40">40</option>
+                  <option value="41" selected>41</option>
+                  <option value="42">42</option>
+                </select>
+                <button class="btn-comprar" onclick="agregarAlCarrito('Zapato Casual Dama',95000, 'talla-4')">Agregar al Carrito</button>
+            </div>
+
+        </div>
+    </main>
+<script src="js/Catalogo.js"></script>
+
+</body>
+</html>

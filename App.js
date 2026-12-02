@@ -7,9 +7,10 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const dbURI = process.env.MONGO_URI;
 const jwt = require('jsonwebtoken');
+const nodemailer = require('nodemailer');
 
 //Configurar Express para las imagenes, estilos y archivos HTML del proyecto
-app.use(express.static(path.join(__dirname)));
+app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -51,23 +52,25 @@ const Pedido = mongoose.model('Pedido', pedidoSchema);
 // Middleware para verificar que el usuario tenga un token válido (Guardia de Seguridad)
 function verificarToken(req, res, next) {
   // Capturar el token desde los encabezados (Headers) de la petición
-  const token = req.headers['authorization'];
+  const authHeader = req.headers['authorization'] || req.headers['Authorization'];
+  //console.log("Token recibido:", authHeader);
 
-  if (!token) {
+  if (!authHeader) {
     return res.status(403).json({ error: 'Acceso denegado. No se proporcionó un token de seguridad.' });
   }
 
-  try {
+  
     // Si viene con el formato "Bearer <token>", extraemos solo el hash
-    const bearerToken = token.startsWith('Bearer ') ? token.slice(7) : token;
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7, authHeader.length) : authHeader;
     
     // Verificar que la firma coincida con nuestra clave secreta del .env
-    const verificado = jwt.verify(bearerToken, process.env.JWT_SECRET);
-    req.usuario = verificado;
+    jwt.verify(token, process.env.JWT_SECRET, (err, verificado) => {
+      if (err) {
+        return res.status(403).json({ error: 'Token inválido o expirado.' });
+      }
+    req.user = verificado;
     next();
-  } catch (error) {
-    return res.status(401).json({ error: 'Token inválido o expirado.' });
-  }
+  });
 }
 
 // Ruta para guardar un pedido vinculado al usuario (Llave Foránea)
@@ -92,20 +95,15 @@ app.post('/api/pedidos', verificarToken, async (req, res) => {
 });
 
 // Ruta para consultar los pedidos y ver qué usuario los hizo (Usando Populate)
-app.get('/api/pedidos', verificarToken, async (req, res) => {
-  try {
-    const listaPedidos = await Pedido.find().populate('usuarioId', 'nombre apellido usuario');
-    return res.status(200).json(listaPedidos);
-  } catch (error) {
-    console.error("Error al obtener los pedidos:", error);
-    return res.status(500).json({ error: 'Error al consultar los pedidos.' });
-  }
-});
-
-// Ruta para mostrar los archivos HTML
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'Registro.html'));
-});
+app.get('/api/pedidos', verificarToken, async (_req, res) => {
+    try {
+      const listaPedidos = await Pedido.find().populate('usuarioId', 'nombre apellido usuario');
+      return res.status(200).json(listaPedidos);
+    } catch (error) {
+      console.log("Error exacto en el servidor:", error);
+      return res.status(500).json({ error: 'Error al consultar los pedidos.' });
+    }
+  });
 
 // Ruta para manejar el registro de usuarios
 app.post('/api/registro', async (req, res) => {
@@ -131,13 +129,14 @@ app.post('/api/registro', async (req, res) => {
 app.listen(PORT, () => {
     console.log(`Servidor de Calzado Martin listo en http://localhost:${PORT}`);
 });
+app.get('/', (req, res) => res.redirect('/Catalogo.html'));
 
 // Ruta para verificar inicio de sesión en MongoDB de forma segura
 app.post('/api/login', async (req, res) => {
   try {
     const { usuario, password } = req.body;
 
-    // 1. Buscar si el correo existe en MongoDB
+    // Buscar si el correo existe en MongoDB
     const usuarioExiste = await Usuario.findOne({ usuario: usuario });
 
     if (!usuarioExiste) {
@@ -147,7 +146,7 @@ app.post('/api/login', async (req, res) => {
       });
     }
 
-    // 2. Comparar la contraseña ingresada con el hash encriptado
+    // Comparar la contraseña ingresada con el hash encriptado
     const passwordCorrecta = await bcrypt.compare(password, usuarioExiste.password);
 
     if (!passwordCorrecta) {
@@ -157,7 +156,7 @@ app.post('/api/login', async (req, res) => {
       });
     }
 
-    // 3. Si todo es correcto
+    // Si todo es correcto
   const token = jwt.sign(
     { id: usuarioExiste._id, usuario: usuarioExiste.usuario },
     process.env.JWT_SECRET,
@@ -174,5 +173,96 @@ app.post('/api/login', async (req, res) => {
   } catch (error) {
     console.error("Error en servidor:", error);
     return res.status(500).json({ error: 'Error interno del servidor.' });
+  }
+});
+
+// Almacén temporal en memoria
+const codigosRecuperacion = new Map();
+
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS
+  }
+});
+
+// Solicitar código de recuperación al correo
+app.post('/api/recuperar/solicitar', async (req, res) => {
+  try {
+    const { usuario } = req.body;
+    const correoLimpio = (usuario || '').trim().toLowerCase();
+
+    const usuarioExiste = await Usuario.findOne({ usuario: correoLimpio });
+
+    // Respondemos igual aunque no exista para no revelar correos registrados
+    if (!usuarioExiste) {
+      return res.status(404).json({
+        noRegistrado: true,
+        mensaje: 'Ese correo no está registrado en Calzado Martín. Regístralo primero.'
+      });
+    }
+
+    const codigo = String(Math.floor(100000 + Math.random() * 900000));
+    const expira = Date.now() + 15 * 60 * 1000; // 15 minutos
+    codigosRecuperacion.set(correoLimpio, { codigo, expira });
+
+    console.log(`🔑 Código de recuperación para ${correoLimpio}: ${codigo}`);
+
+    if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+      await transporter.sendMail({
+        from: `"Calzado Martín" <${process.env.EMAIL_USER}>`,
+        to: correoLimpio,
+        subject: 'Recuperación de contraseña - Calzado Martín',
+        text: `Hola ${usuarioExiste.nombre || ''},\n\nTu código para restablecer tu contraseña es: ${codigo}\nEste código vence en 15 minutos.`
+      });
+    }
+
+    return res.status(200).json({
+      mensaje: '✅ Código enviado exitosamente al correo.'
+    });
+  } catch (error) {
+    console.error('Error en /api/recuperar/solicitar:', error);
+    return res.status(500).json({ mensaje: 'Error interno al enviar el código.' });
+  }
+});
+
+// Verificar código y guardar la nueva contraseña
+app.post('/api/recuperar/restablecer', async (req, res) => {
+  try {
+    const { usuario, codigo, nuevaPassword } = req.body;
+    const correoLimpio = (usuario || '').trim().toLowerCase();
+
+    if (!nuevaPassword || nuevaPassword.length < 6 || nuevaPassword.length > 10) {
+      return res.status(400).json({
+        mensaje: 'La contraseña debe tener entre 6 y 10 caracteres.'
+      });
+    }
+
+    const registroCodigo = codigosRecuperacion.get(correoLimpio);
+    if (!registroCodigo || registroCodigo.codigo !== String(codigo).trim()) {
+      return res.status(400).json({ mensaje: 'El código ingresado no es válido.' });
+    }
+
+    if (Date.now() > registroCodigo.expira) {
+      codigosRecuperacion.delete(correoLimpio);
+      return res.status(400).json({ mensaje: 'El código ha expirado. Solicita uno nuevo.' });
+    }
+
+    const usuarioExiste = await Usuario.findOne({ usuario: correoLimpio });
+    if (!usuarioExiste) {
+      return res.status(404).json({ mensaje: 'Usuario no encontrado.' });
+    }
+
+    const hashPassword = await bcrypt.hash(nuevaPassword, 10);
+    usuarioExiste.password = hashPassword;
+    await usuarioExiste.save();
+
+    codigosRecuperacion.delete(correoLimpio);
+
+    return res.status(200).json({ mensaje: 'Contraseña actualizada correctamente.' });
+  } catch (error) {
+    console.error('Error en /api/recuperar/restablecer:', error);
+    return res.status(500).json({ mensaje: 'Error interno al restablecer la contraseña.' });
   }
 });

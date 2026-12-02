@@ -1,103 +1,4 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Registro</title>
-<style>
-    
-body{
-background:#39A900;
-font-family:Arial;
-display:flex;
-justify-content:center;
-align-items:center;
-height:100vh;
-}
-
-.telefono{
-width:350px;
-background:white;
-padding:30px;
-border-radius:25px;
-box-shadow:0 0 20px rgba(0,0,0,.3);
-}
-
-h2{
-text-align:center;
-color:#39A900;
-}
-
-input{
-width:100%;
-padding:12px;
-margin:8px 0;
-border-radius:10px;
-border:1px solid #ccc;
-}
-
-
-button{
-width:100%;
-padding:12px;
-background:#39A900;
-color:white;
-border:none;
-border-radius:10px;
-font-size:16px;
-cursor:pointer;
-}
-
-button:hover{
-    background:#2e8500;
-}
-
-.copyright{
-    margin-top:20px;
-    text-align:center;
-    font-size:12px;
-    color:#777;
-}
-
-</style>
-</head>
-
-<body>
-
-<div class="telefono">
-
-<div style="display: flex;flex-direction: column;align-items: center;">
-    <img src="Imagenes/CALZADO MARTIN.png" width="100">
-    <h2>Registro para Calzado Martin</h2>
-</div>
-
-    <input type="text" id="nombre" placeholder="Nombres" required pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" title="Solo letras">
-
-    <input type="text" id="apellido" placeholder="Apellidos" required pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" title="Solo letras">
-
-    <input type="text" id="cedula" placeholder="Cédula" required inputmode="numeric" maxlength="10" minlength="7" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
-
-    <input type="email" id="usuario" placeholder="Correo electrónico" required>
-
-    <input type="password" id="password" placeholder="Contraseña" minlength="6" required>
-
-    <input type="password" id="confirm_password" placeholder="Confirmar Contraseña" minlength="6" required>
-
-    <input type="date" id="fecha_nacimiento" required>
-
-    <button type="button" onclick="validarYGuardar()">Guardar</button>
-
-    <p class="copyright">
-© 2026 Calzado Martin <br>
-Desarrollado por Martin Cervantes<br>
-Aprendiz ADSO - SENA
-Ficha: 3336167
-</p>
-
-</div>
-<script>
- async function validarYGuardar() {
+async function validarYGuardar() {
     const nombre = document.getElementById('nombre').value.trim();
     const apellido = document.getElementById('apellido').value.trim();
     const cedula = document.getElementById('cedula').value.trim();
@@ -138,8 +39,9 @@ Ficha: 3336167
     }
 
     // Validar contraseñas
-    if (password !== confirmPassword) {
-      alert("Las contraseñas no coinciden. Verifícalas.");
+    const regexPassword = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,10}$/;
+    if (!regexPassword.test(password)) {
+      alert("La contraseña debe tener entre 6 y 10 caracteres, incluyendo al menos una letra mayúscula, una letra minúscula, un número y un carácter especial.");
       return;
     }
 
@@ -174,6 +76,3 @@ Ficha: 3336167
         alert("Hubo un error al guardar tus datos. Por favor intenta nuevamente.");
     }
   }
-</script>
-</body>
-</html>

@@ -1,96 +1,4 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Login</title>
-
-<style>
-
-body{
-    background:#39A900;
-    font-family:Arial, sans-serif;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    height:100vh;
-}
-
-.telefono{
-    width:320px;
-    background:white;
-    border-radius:25px;
-    padding:30px;
-    box-shadow:0 0 20px rgba(0,0,0,0.3);
-}
-
-h2{
-    text-align:center;
-    color:#39A900;
-}
-
-input{
-    width:100%;
-    padding:12px;
-    margin-top:10px;
-    margin-bottom:15px;
-    border:1px solid #ccc;
-    border-radius:10px;
-}
-
-button{
-    width:100%;
-    padding:12px;
-    background:#39A900;
-    color:white;
-    border:none;
-    border-radius:10px;
-    font-size:16px;
-    cursor:pointer;
-}
-
-button:hover{
-    background:#2e8500;
-}
-
-.copyright{
-    margin-top:20px;
-    text-align:center;
-    font-size:12px;
-    color:#777;
-}
-
-</style>
-</head>
-
-<body>
-
-<div class="telefono">
-    
-<div style="display: flex;flex-direction: column;align-items: center;">
-    <img src="Imagenes/CALZADO MARTIN.png" width="100">
-    <h2>Bienvenido a Calzado Martin</h2>
-</div>
-
-
-<input type="email" id="usuario-login" placeholder="Correo electrónico" required>
-
-<input type="password" id="password-login" placeholder="Contraseña" required>
-
-<button type="button" onclick="validarInicioSesion()">Iniciar Sesión</button>
-
-<p class="copyright">
-© 2026 Calzado Martin <br>
-Desarrollado por Martin Cervantes<br>
-Aprendiz ADSO - SENA
-Ficha: 3336167
-</p>
-
-</div>
-
-<script>
-  async function validarInicioSesion(event) {
+async function validarInicioSesion(event) {
     // Detiene la recarga automática de la página
     if (event) event.preventDefault();
 
@@ -125,8 +33,15 @@ Ficha: 3336167
 
       //Si Todo coincide Entra al Catálogo
       if (respuesta.ok) {
+        const nombreCompleto =
+         `${resultado.nombre || ''} ${resultado.apellido || ''}`.trim() ||
+          resultado.usuario?.nombre ||
+           resultado.nombre ||
+           'Usuario';
         localStorage.setItem("usuarioIdLogueado", resultado.id);
-        alert(`¡Inicio de sesión exitoso!\nBienvenido(a): ${resultado.nombre} ${resultado.apellido}.`);
+        localStorage.setItem("token", resultado.token);
+        localStorage.setItem("usuarioNombre", nombreCompleto);
+        alert(`¡Inicio de sesión exitoso!\nBienvenido(a): ${nombreCompleto}.`);
         window.location.href = 'Catalogo.html';
         return;
       }
@@ -148,7 +63,4 @@ Ficha: 3336167
       console.error('Error al conectar:', error);
       alert('Ocurrió un error al conectar con el servidor.');
     }
-  }
-</script>
-</body>
-</html>
+  } 
